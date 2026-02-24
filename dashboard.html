@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI工程管理系统 - 主控制台</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0066cc',
+                        secondary: '#00aaff',
+                        dark: '#0a192f',
+                        darkBlue: '#112240',
+                        lightBlue: '#64ffda',
+                        gray: {
+                            100: '#f7fafc',
+                            200: '#edf2f7',
+                            300: '#e2e8f0',
+                            400: '#cbd5e0',
+                            500: '#a0aec0',
+                            600: '#718096',
+                            700: '#4a5568',
+                            800: '#2d3748',
+                            900: '#1a202c',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'glow': '0 0 15px rgba(0, 170, 255, 0.5)',
+                        'glow-lg': '0 0 25px rgba(0, 170, 255, 0.7)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 0 10px rgba(0, 170, 255, 0.7);
+            }
+            .border-glow {
+                box-shadow: 0 0 5px rgba(0, 170, 255, 0.5), inset 0 0 5px rgba(0, 170, 255, 0.5);
+            }
+            .bg-grid {
+                background-image: 
+                    linear-gradient(rgba(0, 170, 255, 0.1) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(0, 170, 255, 0.1) 1px, transparent 1px);
+                background-size: 20px 20px;
+            }
+            .bg-gradient-dark {
+                background: linear-gradient(135deg, #0a192f 0%, #112240 100%);
+            }
+            .transition-all-300 {
+                transition: all 0.3s ease;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-dark min-h-screen text-white bg-grid">
+    <div class="flex h-screen overflow-hidden">
+        <!-- 侧边导航栏 -->
+        <aside class="w-64 bg-darkBlue border-r border-secondary/30 flex flex-col transition-all-300" id="sidebar">
+            <!-- 系统标题 -->
+            <div class="p-4 border-b border-secondary/30 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-md bg-secondary flex items-center justify-center">
+                        <i class="fa fa-building text-dark"></i>
+                    </div>
+                    <h1 class="text-lg font-bold text-white">AI工程管理系统</h1>
+                </div>
+                <button id="toggleSidebar" class="lg:hidden text-gray-400 hover:text-white">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </div>
+            
+            <!-- 用户信息 -->
+            <div class="p-4 border-b border-secondary/30">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center">
+                        <i class="fa fa-user"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-white" id="userName">用户名</p>
+                        <p class="text-xs text-gray-400" id="userRole">角色</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 导航菜单 -->
+            <nav class="flex-1 overflow-y-auto py-4">
+                <ul class="space-y-1 px-2">
+                    <!-- 仪表盘 -->
+                    <li>
+                        <a href="#dashboard" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md bg-secondary/20 text-white">
+                            <i class="fa fa-dashboard w-5 text-center"></i>
+                            <span>仪表盘</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 项目信息管理 -->
+                    <li>
+                        <a href="#project-info" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-info-circle w-5 text-center"></i>
+                            <span>项目信息管理</span>
+                        </a>
+                    </li>
+                    
+                    <!-- AI工程日报 -->
+                    <li>
+                        <a href="#daily-report" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-calendar-check-o w-5 text-center"></i>
+                            <span>AI工程日报</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 施工进度管理 -->
+                    <li>
+                        <a href="#progress-management" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-line-chart w-5 text-center"></i>
+                            <span>施工进度管理</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 成本管理 -->
+                    <li>
+                        <a href="#cost-management" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-money w-5 text-center"></i>
+                            <span>成本管理</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 流程管理 -->
+                    <li class="space-y-1">
+                        <a href="#process-management" class="nav-link flex items-center justify-between px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <div class="flex items-center space-x-3">
+                                <i class="fa fa-random w-5 text-center"></i>
+                                <span>流程管理</span>
+                            </div>
+                            <i class="fa fa-chevron-down text-xs"></i>
+                        </a>
+                        <ul class="pl-8 space-y-1">
+                            <li>
+                                <a href="#acceptance" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                    <i class="fa fa-check-square-o w-5 text-center"></i>
+                                    <span>隐蔽工程验收</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#change-order" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                    <i class="fa fa-exchange w-5 text-center"></i>
+                                    <span>变更签证管理</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#rectification" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                    <i class="fa fa-wrench w-5 text-center"></i>
+                                    <span>安全质量整改</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#material-inspection" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                    <i class="fa fa-cubes w-5 text-center"></i>
+                                    <span>材料进场验收</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    
+                    <!-- 项目驾驶舱 -->
+                    <li>
+                        <a href="#control-room" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-tachometer w-5 text-center"></i>
+                            <span>项目驾驶舱</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 系统设置 -->
+                    <li>
+                        <a href="#settings" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-cog w-5 text-center"></i>
+                            <span>系统设置</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <!-- 底部 -->
+            <div class="p-4 border-t border-secondary/30">
+                <a href="index.html" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                    <i class="fa fa-sign-out w-5 text-center"></i>
+                    <span>退出登录</span>
+                </a>
+            </div>
+        </aside>
+        
+        <!-- 主内容区 -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- 顶部导航栏 -->
+            <header class="bg-darkBlue border-b border-secondary/30 py-4 px-6 flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button id="mobileSidebarToggle" class="lg:hidden text-gray-400 hover:text-white">
+                        <i class="fa fa-bars"></i>
+                    </button>
+                    <h2 class="text-xl font-bold text-white" id="pageTitle">仪表盘</h2>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- 搜索框 -->
+                    <div class="relative hidden md:block">
+                        <input type="text" placeholder="搜索..." class="bg-dark border border-gray-700 rounded-md py-1 px-3 pl-9 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary w-64">
+                        <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                    </div>
+                    
+                    <!-- 通知 -->
+                    <div class="relative">
+                        <button class="text-gray-400 hover:text-white relative">
+                            <i class="fa fa-bell"></i>
+                            <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-xs flex items-center justify-center">3</span>
+                        </button>
+                    </div>
+                    
+                    <!-- 消息 -->
+                    <div class="relative">
+                        <button class="text-gray-400 hover:text-white relative">
+                            <i class="fa fa-envelope"></i>
+                            <span class="absolute -top-1 -right-1 w-4 h-4 bg-blue-500 rounded-full text-xs flex items-center justify-center">5</span>
+                        </button>
+                    </div>
+                    
+                    <!-- 用户菜单 -->
+                    <div class="relative">
+                        <button id="userMenuButton" class="flex items-center space-x-2 text-gray-400 hover:text-white">
+                            <div class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center">
+                                <i class="fa fa-user"></i>
+                            </div>
+                            <span class="hidden md:inline-block">用户名</span>
+                            <i class="fa fa-chevron-down text-xs"></i>
+                        </button>
+                        
+                        <div id="userMenu" class="absolute right-0 mt-2 w-48 bg-darkBlue border border-secondary/30 rounded-md shadow-lg py-1 z-10 hidden">
+                            <a href="#profile" class="block px-4 py-2 text-sm text-gray-400 hover:bg-secondary/10 hover:text-white">个人资料</a>
+                            <a href="#settings" class="block px-4 py-2 text-sm text-gray-400 hover:bg-secondary/10 hover:text-white">设置</a>
+                            <a href="index.html" class="block px-4 py-2 text-sm text-gray-400 hover:bg-secondary/10 hover:text-white">退出登录</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- 内容区域 -->
+            <div class="p-6">
+                <!-- 仪表盘内容 -->
+                <div id="dashboard-content" class="space-y-6">
+                    <!-- 统计卡片 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- 项目进度 -->
+                        <div class="bg-darkBlue border border-secondary/30 rounded-lg p-6 shadow-glow">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">项目进度</p>
+                                    <h3 class="text-2xl font-bold text-white mt-1">75%</h3>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-secondary/20 flex items-center justify-center">
+                                    <i class="fa fa-line-chart text-secondary text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 h-2 bg-dark rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-secondary to-lightBlue" style="width: 75%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2">较计划提前 3 天</p>
+                        </div>
+                        
+                        <!-- 成本控制 -->
+                        <div class="bg-darkBlue border border-secondary/30 rounded-lg p-6 shadow-glow">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">成本控制</p>
+                                    <h3 class="text-2xl font-bold text-white mt-1">92%</h3>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
+                                    <i class="fa fa-money text-green-500 text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 h-2 bg-dark rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-green-500 to-green-300" style="width: 92%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2">预算执行良好</p>
+                        </div>
+                        
+                        <!-- 安全质量 -->
+                        <div class="bg-darkBlue border border-secondary/30 rounded-lg p-6 shadow-glow">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">安全质量</p>
+                                    <h3 class="text-2xl font-bold text-white mt-1">98%</h3>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center">
+                                    <i class="fa fa-shield text-blue-500 text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 h-2 bg-dark rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-blue-500 to-blue-300" style="width: 98%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2">无重大安全事故</p>
+                        </div>
+                        
+                        <!-- 待办任务 -->
+                        <div class="bg-darkBlue border border-secondary/30 rounded-lg p-6 shadow-glow">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">待办任务</p>
+                                    <h3 class="text-2xl font-bold text-white mt-1">12</h3>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-yellow-500/20 flex items-center justify-center">
+                                    <i class="fa fa-tasks text-yellow-500 text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 h-2 bg-dark rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-yellow-500 to-yellow-300" style="width: 60%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2">3 项任务即将到期</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 图表区域 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- 项目进度图表 -->
+                        <div class="bg-darkBlue border border-secondary/30 rounded-lg p-6 shadow-glow">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-medium text-white">项目进度趋势</h3>
+                                <div class="flex space-x-2">
+                                    <button class="text-xs px-2 py-1 rounded bg-secondary/20 text-secondary">月</button>
+                                    <button class="text-xs px-2 py-1 rounded bg-dark text-gray-400">季</button>
+                                    <button class="text-xs px-2 py-1 rounded bg-dark text-gray-400">年</button>
+                                </div>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="progressTrendChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- 成本分析图表 -->
+                        <div class="bg-darkBlue border border-secondary/30 rounded-lg p-6 shadow-glow">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-medium text-white">成本分析</h3>
+                                <div class="flex space-x-2">
+                                    <button class="text-xs px-2 py-1 rounded bg-secondary/20 text-secondary">预算</button>
+                                    <button class="text-xs px-2 py-1 rounded bg-dark text-gray-400">实际</button>
+                                    <button class="text-xs px-2 py-1 rounded bg-dark text-gray-400">对比</button>
+                                </div>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="costAnalysisChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 最近活动 -->
+                    <div class="bg-darkBlue border border-secondary/30 rounded-lg p-6 shadow-glow">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-medium text-white">最近活动</h3>
+                            <a href="#" class="text-sm text-secondary hover:text-lightBlue">查看全部</a>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-700">
+                                <thead>
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">活动类型</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">内容</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">操作人</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">时间</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-700">
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-blue-500/20 text-blue-400">日报提交</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2024年7月21日工程日报</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">张三</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2024-07-21 18:30</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-green-500/20 text-green-400">已审核</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-yellow-500/20 text-yellow-400">验收申请</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">基础工程隐蔽验收</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">李四</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2024-07-21 15:10</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-yellow-500/20 text-yellow-400">待验收</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-purple-500/20 text-purple-400">变更签证</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">1#楼墙体厚度变更</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">王五</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2024-07-20 10:45</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-blue-500/20 text-blue-400">监理审核中</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-red-500/20 text-red-400">整改通知</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">安全防护措施整改</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">赵六</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2024-07-19 09:20</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-green-500/20 text-green-400">已闭环</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-green-500/20 text-green-400">材料验收</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">钢筋进场验收</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">钱七</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2024-07-18 14:50</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-green-500/20 text-green-400">验收通过</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 其他页面内容将通过JavaScript动态加载 -->
+                <div id="other-content" class="hidden"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 获取URL参数
+        function getUrlParameter(name) {
+            name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+            const regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+            const results = regex.exec(location.search);
+            return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+        }
+        
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取角色参数
+            const role = getUrlParameter('role') || 'construction';
+            
+            // 设置用户信息和角色
+            let userName = '演示用户';
+            let userRole = '';
+            
+            switch(role) {
+                case 'construction':
+                    userRole = '施工单位';
+                    break;
+                case 'supervision':
+                    userRole = '监理单位';
+                    break;
+                case 'owner':
+                    userRole = '建设单位';
+                    break;
+                case 'headquarters':
+                    userRole = '公司总部';
+                    break;
+                default:
+                    userRole = '施工单位';
+            }
+            
+            document.getElementById('userName').textContent = userName;
+            document.getElementById('userRole').textContent = userRole;
+            
+            // 根据角色控制导航菜单显示
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            // 这里可以根据不同角色显示或隐藏特定菜单
+            // 例如，只有施工单位可以看到"AI工程日报"的提交按钮
+            
+            // 侧边栏切换
+            document.getElementById('toggleSidebar').addEventListener('click', function() {
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.toggle('-translate-x-full');
+            });
+            
+            document.getElementById('mobileSidebarToggle').addEventListener('click', function() {
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.toggle('-translate-x-full');
+            });
+            
+            // 用户菜单切换
+            document.getElementById('userMenuButton').addEventListener('click', function() {
+                const userMenu = document.getElementById('userMenu');
+                userMenu.classList.toggle('hidden');
+            });
+            
+            // 点击其他地方关闭用户菜单
+            document.addEventListener('click', function(e) {
+                const userMenu = document.getElementById('userMenu');
+                const userMenuButton = document.getElementById('userMenuButton');
+                
+                if (!userMenu.contains(e.target) && !userMenuButton.contains(e.target)) {
+                    userMenu.classList.add('hidden');
+                }
+            });
+            
+            // 导航菜单点击事件
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 移除所有活动状态
+                    document.querySelectorAll('.nav-link').forEach(item => {
+                        item.classList.remove('bg-secondary/20', 'text-white');
+                        item.classList.add('text-gray-400');
+                    });
+                    
+                    // 添加当前活动状态
+                    this.classList.add('bg-secondary/20', 'text-white');
+                    this.classList.remove('text-gray-400');
+                    
+                    // 更新页面标题
+                    const title = this.querySelector('span').textContent;
+                    document.getElementById('pageTitle').textContent = title;
+                    
+                    // 这里可以根据不同的链接加载不同的内容
+                    // 例如，通过AJAX加载页面内容
+                });
+            });
+            
+            // 初始化图表
+            initCharts();
+        });
+        
+        // 初始化图表
+        function initCharts() {
+            // 项目进度趋势图
+            const progressTrendCtx = document.getElementById('progressTrendChart').getContext('2d');
+            const progressTrendChart = new Chart(progressTrendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月'],
+                    datasets: [{
+                        label: '计划进度',
+                        data: [10, 25, 40, 55, 70, 85, 100],
+                        borderColor: '#00aaff',
+                        backgroundColor: 'rgba(0, 170, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: '实际进度',
+                        data: [8, 20, 35, 50, 65, 75, 85],
+                        borderColor: '#64ffda',
+                        backgroundColor: 'rgba(100, 255, 218, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 成本分析图表
+            const costAnalysisCtx = document.getElementById('costAnalysisChart').getContext('2d');
+            const costAnalysisChart = new Chart(costAnalysisCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['人工费', '材料费', '设备费', '管理费', '其他费用'],
+                    datasets: [{
+                        label: '预算',
+                        data: [200, 350, 150, 80, 40],
+                        backgroundColor: 'rgba(0, 170, 255, 0.7)',
+                        borderColor: 'rgba(0, 170, 255, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: '实际',
+                        data: [210, 330, 160, 85, 35],
+                        backgroundColor: 'rgba(100, 255, 218, 0.7)',
+                        borderColor: 'rgba(100, 255, 218, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

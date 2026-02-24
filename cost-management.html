@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI工程管理系统 - 成本管理</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0066cc',
+                        secondary: '#00aaff',
+                        dark: '#0a192f',
+                        darkBlue: '#112240',
+                        lightBlue: '#64ffda',
+                        gray: {
+                            100: '#f7fafc',
+                            200: '#edf2f7',
+                            300: '#e2e8f0',
+                            400: '#cbd5e0',
+                            500: '#a0aec0',
+                            600: '#718096',
+                            700: '#4a5568',
+                            800: '#2d3748',
+                            900: '#1a202c',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'glow': '0 0 15px rgba(0, 170, 255, 0.5)',
+                        'glow-lg': '0 0 25px rgba(0, 170, 255, 0.7)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 0 10px rgba(0, 170, 255, 0.7);
+            }
+            .border-glow {
+                box-shadow: 0 0 5px rgba(0, 170, 255, 0.5), inset 0 0 5px rgba(0, 170, 255, 0.5);
+            }
+            .bg-grid {
+                background-image: 
+                    linear-gradient(rgba(0, 170, 255, 0.1) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(0, 170, 255, 0.1) 1px, transparent 1px);
+                background-size: 20px 20px;
+            }
+            .bg-gradient-dark {
+                background: linear-gradient(135deg, #0a192f 0%, #112240 100%);
+            }
+            .transition-all-300 {
+                transition: all 0.3s ease;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-dark min-h-screen text-white bg-grid">
+    <div class="flex h-screen overflow-hidden">
+        <!-- 侧边导航栏 -->
+        <aside class="w-64 bg-darkBlue border-r border-secondary/30 flex flex-col transition-all-300" id="sidebar">
+            <!-- 系统标题 -->
+            <div class="p-4 border-b border-secondary/30 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-md bg-secondary flex items-center justify-center">
+                        <i class="fa fa-building text-dark"></i>
+                    </div>
+                    <h1 class="text-lg font-bold text-white">AI工程管理系统</h1>
+                </div>
+                <button id="toggleSidebar" class="lg:hidden text-gray-400 hover:text-white">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </div>
+            
+            <!-- 用户信息 -->
+            <div class="p-4 border-b border-secondary/30">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center">
+                        <i class="fa fa-user"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-white">王五</p>
+                        <p class="text-xs text-gray-400">成本经理</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 导航菜单 -->
+            <nav class="flex-1 overflow-y-auto py-4">
+                <ul class="space-y-1 px-2">
+                    <!-- 仪表盘 -->
+                    <li>
+                        <a href="dashboard.html" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-dashboard w-5 text-center"></i>
+                            <span>仪表盘</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 项目信息管理 -->
+                    <li>
+                        <a href="#" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-info-circle w-5 text-center"></i>
+                            <span>项目信息管理</span>
+                        </a>
+                    </li>
+                    
+                    <!-- AI工程日报 -->
+                    <li>
+                        <a href="daily-report.html" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-calendar-check-o w-5 text-center"></i>
+                            <span>AI工程日报</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 施工进度管理 -->
+                    <li>
+                        <a href="progress-management.html" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-line-chart w-5 text-center"></i>
+                            <span>施工进度管理</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 成本管理 -->
+                    <li>
+                        <a href="cost-management.html" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md bg-secondary/20 text-white">
+                            <i class="fa fa-money w-5 text-center"></i>
+                            <span>成本管理</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 流程管理 -->
+                    <li class="space-y-1">
+                        <a href="#" class="nav-link flex items-center justify-between px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <div class="flex items-center space-x-3">
+                                <i class="fa fa-random w-5 text-center"></i>
+                                <span>流程管理</span>
+                            </div>
+                            <i class="fa fa-chevron-down text-xs"></i>
+                        </a>
+                        <ul class="pl-8 space-y-1">
+                            <li>
+                                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                    <i class="fa fa-check-square-o w-5 text-center"></i>
+                                    <span>隐蔽工程验收</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                    <i class="fa fa-exchange w-5 text-center"></i>
+                                    <span>变更签证管理</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                    <i class="fa fa-wrench w-5 text-center"></i>
+                                    <span>安全质量整改</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                    <i class="fa fa-cubes w-5 text-center"></i>
+                                    <span>材料进场验收</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    
+                    <!-- 项目驾驶舱 -->
+                    <li>
+                        <a href="control-room.html" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-tachometer w-5 text-center"></i>
+                            <span>项目驾驶舱</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 系统设置 -->
+                    <li>
+                        <a href="#" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-cog w-5 text-center"></i>
+                            <span>系统设置</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <!-- 底部 -->
+            <div class="p-4 border-t border-secondary/30">
+                <a href="index.html" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                    <i class="fa fa-sign-out w-5 text-center"></i>
+                    <span>退出登录</span>
+                </a>
+            </div>
+        </aside>
+        
+        <!-- 主内容区 -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- 顶部导航栏 -->
+            <header class="bg-darkBlue border-b border-secondary/30 py-4 px-6 flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button id="mobileSidebarToggle" class="lg:hidden text-gray-400 hover:text-white">
+                        <i class="fa fa-bars"></i>
+                    </button>
+                    <h2 class="text-xl font-bold text-white">成本管理</h2>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- 搜索框 -->
+                    <div class="relative hidden md:block">
+                        <input type="text" placeholder="搜索..." class="bg-dark border border-gray-700 rounded-md py-1 px-3 pl-9 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary w-64">
+                        <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                    </div>
+                    
+                    <!-- 通知 -->
+                    <div class="relative">
+                        <button class="text-gray-400 hover:text-white relative">
+                            <i class="fa fa-bell"></i>
+                            <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-xs flex items-center justify-center">3</span>
+                        </button>
+                    </div>
+                    
+                    <!-- 用户菜单 -->
+                    <div class="relative">
+                        <button id="userMenuButton" class="flex items-center space-x-2 text-gray-400 hover:text-white">
+                            <div class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center">
+                                <i class="fa fa-user"></i>
+                            </div>
+                            <span class="hidden md:inline-block">王五</span>
+                            <i class="fa fa-chevron-down text-xs"></i>
+                        </button>
+                        
+                        <div id="userMenu" class="absolute right-0 mt-2 w-48 bg-darkBlue border border-secondary/30 rounded-md shadow-lg py-1 z-10 hidden">
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-400 hover:bg-secondary/10 hover:text-white">个人资料</a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-400 hover:bg-secondary/10 hover:text-white">设置</a>
+                            <a href="index.html" class="block px-4 py-2 text-sm text-gray-400 hover:bg-secondary/10 hover:text-white">退出登录</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- 内容区域 -->
+            <div class="p-6">
+                <!-- 项目选择和统计 -->
+                <div class="flex flex-wrap items-center justify-between mb-6 gap-4">
+                    <div class="flex items-center space-x-4">
+                        <select id="projectSelect" class="bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary">
+                            <option value="1">XX住宅小区项目</option>
+                            <option value="2">XX商业综合体项目</option>
+                            <option value="3">XX道路工程项目</option>
+                        </select>
+                        
+                        <div class="flex items-center space-x-2">
+                            <button id="newBudgetBtn" class="flex items-center space-x-2 px-4 py-2 bg-secondary text-dark rounded-md hover:bg-lightBlue transition-all-300">
+                                <i class="fa fa-plus"></i>
+                                <span>新增预算</span>
+                            </button>
+                            <button id="newExpenseBtn" class="flex items-center space-x-2 px-4 py-2 bg-darkBlue border border-secondary/30 text-white rounded-md hover:bg-secondary/10 transition-all-300">
+                                <i class="fa fa-plus"></i>
+                                <span>新增支出</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-darkBlue border border-secondary/30 rounded-lg px-4 py-2 flex items-center space-x-2">
+                            <i class="fa fa-money text-green-500 mr-2"></i>
+                            <span class="text-sm text-gray-300">总预算: <span class="text-white font-medium">1000万</span></span>
+                        </div>
+                        <div class="bg-darkBlue border border-secondary/30 rounded-lg px-4 py-2 flex items-center space-x-2">
+                            <i class="fa fa-credit-card text-blue-500 mr-2"></i>
+                            <span class="text-sm text-gray-300">已支出: <span class="text-white font-medium">750万</span></span>
+                        </div>
+                        <div class="bg-darkBlue border border-secondary/30 rounded-lg px-4 py-2 flex items-center space-x-2">
+                            <i class="fa fa-balance-scale text-yellow-500 mr-2"></i>
+                            <span class="text-sm text-gray-300">剩余: <span class="text-white font-medium">250万</span></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 成本概览图表 -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- 预算执行情况 -->
+                    <div class="bg-darkBlue border border-secondary/30 rounded-lg shadow-glow p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-medium text-white">预算执行情况</h3>
+                            <div class="flex space-x-2">
+                                <button class="text-xs px-2 py-1 rounded bg-secondary/20 text-secondary">月</button>
+                                <button class="text-xs px-2 py-1 rounded bg-dark text-gray-400">季</button>
+                                <button class="text-xs px-2 py-1 rounded bg-dark text-gray-400">年</button>
+                            </div>
+                        </div>
+                        <div class="h-64">
+                            <canvas id="budgetExecutionChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- 成本构成分析 -->
+                    <div class="bg-darkBlue border border-secondary/30 rounded-lg shadow-glow p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-medium text-white">成本构成分析</h3>
+                            <div class="flex space-x-2">
+                                <button class="text-xs px-2 py-1 rounded bg-secondary/20 text-secondary">预算</button>
+                                <button class="text-xs px-2 py-1 rounded bg-dark text-gray-400">实际</button>
+                            </div>
+                        </div>
+                        <div class="h-64">
+                            <canvas id="costCompositionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 标签页切换 -->
+                <div class="bg-darkBlue border border-secondary/30 rounded-lg shadow-glow overflow-hidden">
+                    <div class="border-b border-gray-700">
+                        <nav class="flex -mb-px">
+                            <button class="tab-button px-6 py-3 text-sm font-medium text-white border-b-2 border-secondary" data-tab="budget">预算管理</button>
+                            <button class="tab-button px-6 py-3 text-sm font-medium text-gray-400 border-b-2 border-transparent hover:text-white hover:border-secondary/30" data-tab="expense">实际支出</button>
+                            <button class="tab-button px-6 py-3 text-sm font-medium text-gray-400 border-b-2 border-transparent hover:text-white hover:border-secondary/30" data-tab="output">产值统计</button>
+                        </nav>
+                    </div>
+                    
+                    <!-- 预算管理 -->
+                    <div id="budget-tab" class="tab-content p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-2">
+                                <input type="text" placeholder="搜索预算项..." class="bg-dark border border-gray-700 rounded-md py-1 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary w-64">
+                                <select class="bg-dark border border-gray-700 rounded-md py-1 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary">
+                                    <option value="">所有类别</option>
+                                    <option value="1">人工费</option>
+                                    <option value="2">材料费</option>
+                                    <option value="3">设备费</option>
+                                    <option value="4">管理费</option>
+                                    <option value="5">其他费用</option>
+                                </select>
+                            </div>
+                            <button class="flex items-center space-x-2 px-3 py-1 bg-dark border border-gray-700 rounded-md text-sm text-gray-300 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                <i class="fa fa-download"></i>
+                                <span>导出</span>
+                            </button>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-700">
+                                <thead>
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">预算项</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">类别</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">预算金额(元)</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">已使用(元)</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">剩余(元)</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">执行率</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-700">
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">人工费</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-blue-500/20 text-blue-400">人工费</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2,000,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">1,800,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">200,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="w-24 h-2 bg-dark rounded-full overflow-hidden mr-2">
+                                                    <div class="h-full bg-green-500" style="width: 90%"></div>
+                                                </div>
+                                                <span class="text-sm text-gray-300">90%</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                            <div class="flex space-x-2">
+                                                <button class="text-secondary hover:text-lightBlue">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <button class="text-red-500 hover:text-red-400">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">材料费</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-green-500/20 text-green-400">材料费</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">4,500,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">3,200,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">1,300,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="w-24 h-2 bg-dark rounded-full overflow-hidden mr-2">
+                                                    <div class="h-full bg-green-500" style="width: 71%"></div>
+                                                </div>
+                                                <span class="text-sm text-gray-300">71%</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                            <div class="flex space-x-2">
+                                                <button class="text-secondary hover:text-lightBlue">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <button class="text-red-500 hover:text-red-400">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">设备费</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-yellow-500/20 text-yellow-400">设备费</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">1,500,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">1,200,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">300,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="w-24 h-2 bg-dark rounded-full overflow-hidden mr-2">
+                                                    <div class="h-full bg-green-500" style="width: 80%"></div>
+                                                </div>
+                                                <span class="text-sm text-gray-300">80%</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                            <div class="flex space-x-2">
+                                                <button class="text-secondary hover:text-lightBlue">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <button class="text-red-500 hover:text-red-400">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">管理费</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-purple-500/20 text-purple-400">管理费</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">1,000,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">800,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">200,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="w-24 h-2 bg-dark rounded-full overflow-hidden mr-2">
+                                                    <div class="h-full bg-green-500" style="width: 80%"></div>
+                                                </div>
+                                                <span class="text-sm text-gray-300">80%</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                            <div class="flex space-x-2">
+                                                <button class="text-secondary hover:text-lightBlue">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <button class="text-red-500 hover:text-red-400">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">其他费用</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-gray-500/20 text-gray-400">其他费用</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">1,000,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">500,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">500,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="w-24 h-2 bg-dark rounded-full overflow-hidden mr-2">
+                                                    <div class="h-full bg-green-500" style="width: 50%"></div>
+                                                </div>
+                                                <span class="text-sm text-gray-300">50%</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                            <div class="flex space-x-2">
+                                                <button class="text-secondary hover:text-lightBlue">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <button class="text-red-500 hover:text-red-400">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">合计</td>
+                                        <td class="px-6 py-4 whitespace-nowrap"></td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">10,000,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">7,500,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">2,500,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="w-24 h-2 bg-dark rounded-full overflow-hidden mr-2">
+                                                    <div class="h-full bg-green-500" style="width: 75%"></div>
+                                                </div>
+                                                <span class="text-sm font-medium text-white">75%</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- 实际支出 -->
+                    <div id="expense-tab" class="tab-content p-6 hidden">
+                        <!-- 实际支出内容 -->
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-2">
+                                <input type="text" placeholder="搜索支出项..." class="bg-dark border border-gray-700 rounded-md py-1 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary w-64">
+                                <select class="bg-dark border border-gray-700 rounded-md py-1 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary">
+                                    <option value="">所有类别</option>
+                                    <option value="1">人工费</option>
+                                    <option value="2">材料费</option>
+                                    <option value="3">设备费</option>
+                                    <option value="4">管理费</option>
+                                    <option value="5">其他费用</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="date" class="bg-dark border border-gray-700 rounded-md py-1 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary">
+                                <span class="text-gray-400">至</span>
+                                <input type="date" class="bg-dark border border-gray-700 rounded-md py-1 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary">
+                                <button class="flex items-center space-x-2 px-3 py-1 bg-dark border border-gray-700 rounded-md text-sm text-gray-300 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                    <i class="fa fa-download"></i>
+                                    <span>导出</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-700">
+                                <thead>
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">日期</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">支出项</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">类别</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">金额(元)</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">描述</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">操作人</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-700">
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2024-07-20</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">钢筋采购</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-green-500/20 text-green-400">材料费</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">500,000</td>
+                                        <td class="px-6 py-4 text-sm text-gray-300">1#楼和2#楼主体结构用钢筋</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">王五</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                            <div class="flex space-x-2">
+                                                <button class="text-secondary hover:text-lightBlue">
+                                                    <i class="fa fa-eye"></i>
+                                                </button>
+                                                <button class="text-red-500 hover:text-red-400">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2024-07-15</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">工人工资</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-blue-500/20 text-blue-400">人工费</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">300,000</td>
+                                        <td class="px-6 py-4 text-sm text-gray-300">7月份工人工资</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">王五</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                            <div class="flex space-x-2">
+                                                <button class="text-secondary hover:text-lightBlue">
+                                                    <i class="fa fa-eye"></i>
+                                                </button>
+                                                <button class="text-red-500 hover:text-red-400">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2024-07-10</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">塔吊租赁</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-yellow-500/20 text-yellow-400">设备费</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">150,000</td>
+                                        <td class="px-6 py-4 text-sm text-gray-300">7月份塔吊租赁费</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">王五</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                            <div class="flex space-x-2">
+                                                <button class="text-secondary hover:text-lightBlue">
+                                                    <i class="fa fa-eye"></i>
+                                                </button>
+                                                <button class="text-red-500 hover:text-red-400">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- 分页 -->
+                        <div class="mt-4 flex items-center justify-between">
+                            <div class="text-sm text-gray-400">
+                                显示 <span class="font-medium">1</span> 到 <span class="font-medium">3</span> 条，共 <span class="font-medium">24</span> 条记录
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-1 rounded border border-gray-700 text-gray-400 hover:bg-secondary/10 hover:text-white disabled:opacity-50" disabled>
+                                    <i class="fa fa-chevron-left"></i>
+                                </button>
+                                <button class="px-3 py-1 rounded border border-secondary bg-secondary/20 text-white">1</button>
+                                <button class="px-3 py-1 rounded border border-gray-700 text-gray-400 hover:bg-secondary/10 hover:text-white">2</button>
+                                <button class="px-3 py-1 rounded border border-gray-700 text-gray-400 hover:bg-secondary/10 hover:text-white">3</button>
+                                <button class="px-3 py-1 rounded border border-gray-700 text-gray-400 hover:bg-secondary/10 hover:text-white">...</button>
+                                <button class="px-3 py-1 rounded border border-gray-700 text-gray-400 hover:bg-secondary/10 hover:text-white">8</button>
+                                <button class="px-3 py-1 rounded border border-gray-700 text-gray-400 hover:bg-secondary/10 hover:text-white">
+                                    <i class="fa fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 产值统计 -->
+                    <div id="output-tab" class="tab-content p-6 hidden">
+                        <!-- 产值统计内容 -->
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-2">
+                                <select class="bg-dark border border-gray-700 rounded-md py-1 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary">
+                                    <option value="">所有周期</option>
+                                    <option value="1">2024年1月</option>
+                                    <option value="2">2024年2月</option>
+                                    <option value="3">2024年3月</option>
+                                    <option value="4">2024年4月</option>
+                                    <option value="5">2024年5月</option>
+                                    <option value="6">2024年6月</option>
+                                    <option value="7">2024年7月</option>
+                                </select>
+                            </div>
+                            <button class="flex items-center space-x-2 px-3 py-1 bg-dark border border-gray-700 rounded-md text-sm text-gray-300 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                <i class="fa fa-download"></i>
+                                <span>导出</span>
+                            </button>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-700">
+                                <thead>
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">统计周期</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">产值金额(元)</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">累计产值(元)</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">完成比例</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">描述</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">操作人</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-700">
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2024年7月</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">800,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">6,500,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="w-24 h-2 bg-dark rounded-full overflow-hidden mr-2">
+                                                    <div class="h-full bg-green-500" style="width: 65%"></div>
+                                                </div>
+                                                <span class="text-sm text-gray-300">65%</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm text-gray-300">1#楼主体结构施工至15层，2#楼基础处理</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">王五</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                            <div class="flex space-x-2">
+                                                <button class="text-secondary hover:text-lightBlue">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <button class="text-red-500 hover:text-red-400">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2024年6月</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">1,200,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">5,700,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="w-24 h-2 bg-dark rounded-full overflow-hidden mr-2">
+                                                    <div class="h-full bg-green-500" style="width: 57%"></div>
+                                                </div>
+                                                <span class="text-sm text-gray-300">57%</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm text-gray-300">1#楼主体结构施工至10层，2#楼基础开挖</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">王五</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                            <div class="flex space-x-2">
+                                                <button class="text-secondary hover:text-lightBlue">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <button class="text-red-500 hover:text-red-400">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2024年5月</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">1,000,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">4,500,000</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="w-24 h-2 bg-dark rounded-full overflow-hidden mr-2">
+                                                    <div class="h-full bg-green-500" style="width: 45%"></div>
+                                                </div>
+                                                <span class="text-sm text-gray-300">45%</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm text-gray-300">1#楼主体结构施工至5层</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">王五</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                            <div class="flex space-x-2">
+                                                <button class="text-secondary hover:text-lightBlue">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <button class="text-red-500 hover:text-red-400">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- 新增预算模态框 -->
+    <div id="newBudgetModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-darkBlue border border-secondary/30 rounded-lg shadow-glow-lg w-full max-w-md">
+            <div class="p-6 border-b border-gray-700 flex items-center justify-between">
+                <h3 class="text-xl font-bold text-white">新增预算</h3>
+                <button id="closeBudgetModal" class="text-gray-400 hover:text-white">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="p-6">
+                <form id="budgetForm" class="space-y-6">
+                    <div>
+                        <label for="budgetName" class="block text-sm font-medium text-gray-300 mb-1">预算项名称</label>
+                        <input type="text" id="budgetName" name="budgetName" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary" placeholder="请输入预算项名称...">
+                    </div>
+                    
+                    <div>
+                        <label for="budgetValue" class="block text-sm font-medium text-gray-300 mb-1">预算金额</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">¥</span>
+                            <input type="number" id="budgetValue" name="budgetValue" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 pl-8 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary" placeholder="请输入预算金额...">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="budgetValue" class="block text-sm font-medium text-gray-300 mb-1">预算类别</label>
+                        <select id="budgetValue" name="budgetValue" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary">
+                            <option value="1">人工费</option>
+                            <option value="2">材料费</option>
+                            <option value="3">设备费</option>
+                            <option value="4">管理费</option>
+                            <option value="5">其他费用</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label for="budgetValue" class="block text-sm font-medium text-gray-300 mb-1">备注</label>
+                        <textarea id="budgetValue" name="budgetValue" rows="3" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary" placeholder="请输入备注信息..."></textarea>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" class="px-4 py-2 bg-dark border border-gray-700 text-gray-300 rounded-md hover:bg-gray-800 transition-all-300">
+                            取消
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-secondary text-dark rounded-md hover:bg-lightBlue transition-all-300">
+                            保存
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 新增支出模态框 -->
+    <div id="newExpenseModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-darkBlue border border-secondary/30 rounded-lg shadow-glow-lg w-full max-w-md">
+            <div class="p-6 border-b border-gray-700 flex items-center justify-between">
+                <h3 class="text-xl font-bold text-white">新增支出</h3>
+                <button id="closeExpenseModal" class="text-gray-400 hover:text-white">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="p-6">
+                <form id="expenseForm" class="space-y-6">
+                    <div>
+                        <label for="expenseName" class="block text-sm font-medium text-gray-300 mb-1">支出项名称</label>
+                        <input type="text" id="expenseName" name="expenseName" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary" placeholder="请输入支出项名称...">
+                    </div>
+                    
+                    <div>
+                        <label for="expenseDate" class="block text-sm font-medium text-gray-300 mb-1">支出日期</label>
+                        <input type="date" id="expenseDate" name="expenseDate" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary">
+                    </div>
+                    
+                    <div>
+                        <label for="expenseValue" class="block text-sm font-medium text-gray-300 mb-1">支出金额</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">¥</span>
+                            <input type="number" id="expenseValue" name="expenseValue" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 pl-8 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary" placeholder="请输入支出金额...">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="expenseCategory" class="block text-sm font-medium text-gray-300 mb-1">支出类别</label>
+                        <select id="expenseCategory" name="expenseCategory" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary">
+                            <option value="1">人工费</option>
+                            <option value="2">材料费</option>
+                            <option value="3">设备费</option>
+                            <option value="4">管理费</option>
+                            <option value="5">其他费用</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label for="expenseDescription" class="block text-sm font-medium text-gray-300 mb-1">描述</label>
+                        <textarea id="expenseDescription" name="expenseDescription" rows="3" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary" placeholder="请输入支出描述..."></textarea>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" class="px-4 py-2 bg-dark border border-gray-700 text-gray-300 rounded-md hover:bg-gray-800 transition-all-300">
+                            取消
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-secondary text-dark rounded-md hover:bg-lightBlue transition-all-300">
+                            保存
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 侧边栏切换
+        document.getElementById('toggleSidebar').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        });
+        
+        document.getElementById('mobileSidebarToggle').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        });
+        
+        // 用户菜单切换
+        document.getElementById('userMenuButton').addEventListener('click', function() {
+            const userMenu = document.getElementById('userMenu');
+            userMenu.classList.toggle('hidden');
+        });
+        
+        // 点击其他地方关闭用户菜单
+        document.addEventListener('click', function(e) {
+            const userMenu = document.getElementById('userMenu');
+            const userMenuButton = document.getElementById('userMenuButton');
+            
+            if (!userMenu.contains(e.target) && !userMenuButton.contains(e.target)) {
+                userMenu.classList.add('hidden');
+            }
+        });
+        
+        // 标签页切换
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', function() {
+                // 移除所有标签页的活动状态
+                document.querySelectorAll('.tab-button').forEach(btn => {
+                    btn.classList.remove('text-white', 'border-secondary');
+                    btn.classList.add('text-gray-400', 'border-transparent');
+                });
+                
+                // 添加当前标签页的活动状态
+                this.classList.add('text-white', 'border-secondary');
+                this.classList.remove('text-gray-400', 'border-transparent');
+                
+                // 隐藏所有内容
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.add('hidden');
+                });
+                
+                // 显示当前内容
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(`${tabId}-tab`).classList.remove('hidden');
+            });
+        });
+        
+        // 新增预算模态框
+        const newBudgetBtn = document.getElementById('newBudgetBtn');
+        const newBudgetModal = document.getElementById('newBudgetModal');
+        const closeBudgetModal = document.getElementById('closeBudgetModal');
+        
+        newBudgetBtn.addEventListener('click', function() {
+            newBudgetModal.classList.remove('hidden');
+        });
+        
+        closeBudgetModal.addEventListener('click', function() {
+            newBudgetModal.classList.add('hidden');
+        });
+        
+        // 点击模态框外部关闭
+        newBudgetModal.addEventListener('click', function(e) {
+            if (e.target === newBudgetModal) {
+                newBudgetModal.classList.add('hidden');
+            }
+        });
+        
+        // 新增支出模态框
+        const newExpenseBtn = document.getElementById('newExpenseBtn');
+        const newExpenseModal = document.getElementById('newExpenseModal');
+        const closeExpenseModal = document.getElementById('closeExpenseModal');
+        
+        newExpenseBtn.addEventListener('click', function() {
+            newExpenseModal.classList.remove('hidden');
+        });
+        
+        closeExpenseModal.addEventListener('click', function() {
+            newExpenseModal.classList.add('hidden');
+        });
+        
+        // 点击模态框外部关闭
+        newExpenseModal.addEventListener('click', function(e) {
+            if (e.target === newExpenseModal) {
+                newExpenseModal.classList.add('hidden');
+            }
+        });
+        
+        // 表单提交
+        document.getElementById('budgetForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 模拟表单提交
+            alert('预算已添加！');
+            newBudgetModal.classList.add('hidden');
+        });
+        
+        document.getElementById('expenseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 模拟表单提交
+            alert('支出已添加！');
+            newExpenseModal.classList.add('hidden');
+        });
+        
+        // 初始化图表
+        document.addEventListener('DOMContentLoaded', function() {
+            // 预算执行情况图表
+            const budgetExecutionCtx = document.getElementById('budgetExecutionChart').getContext('2d');
+            const budgetExecutionChart = new Chart(budgetExecutionCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月'],
+                    datasets: [{
+                        label: '计划支出',
+                        data: [300, 400, 500, 600, 700, 800, 900],
+                        backgroundColor: 'rgba(0, 170, 255, 0.5)',
+                        borderColor: 'rgba(0, 170, 255, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: '实际支出',
+                        data: [280, 380, 520, 580, 680, 750, 750],
+                        backgroundColor: 'rgba(100, 255, 218, 0.5)',
+                        borderColor: 'rgba(100, 255, 218, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)',
+                                callback: function(value) {
+                                    return value + '万';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 成本构成分析图表
+            const costCompositionCtx = document.getElementById('costCompositionChart').getContext('2d');
+            const costCompositionChart = new Chart(costCompositionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['人工费', '材料费', '设备费', '管理费', '其他费用'],
+                    datasets: [{
+                        data: [20, 45, 15, 10, 10],
+                        backgroundColor: [
+                            'rgba(0, 170, 255, 0.7)',
+                            'rgba(100, 255, 218, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(153, 102, 255, 0.7)',
+                            'rgba(255, 159, 64, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(0, 170, 255, 1)',
+                            'rgba(100, 255, 218, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(153, 102, 255, 1)',
+                            'rgba(255, 159, 64, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 项目选择切换
+            document.getElementById('projectSelect').addEventListener('change', function() {
+                // 模拟切换项目数据
+                alert('项目已切换，成本数据已更新！');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI工程管理系统 - AI工程日报</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0066cc',
+                        secondary: '#00aaff',
+                        dark: '#0a192f',
+                        darkBlue: '#112240',
+                        lightBlue: '#64ffda',
+                        gray: {
+                            100: '#f7fafc',
+                            200: '#edf2f7',
+                            300: '#e2e8f0',
+                            400: '#cbd5e0',
+                            500: '#a0aec0',
+                            600: '#718096',
+                            700: '#4a5568',
+                            800: '#2d3748',
+                            900: '#1a202c',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'glow': '0 0 15px rgba(0, 170, 255, 0.5)',
+                        'glow-lg': '0 0 25px rgba(0, 170, 255, 0.7)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 0 10px rgba(0, 170, 255, 0.7);
+            }
+            .border-glow {
+                box-shadow: 0 0 5px rgba(0, 170, 255, 0.5), inset 0 0 5px rgba(0, 170, 255, 0.5);
+            }
+            .bg-grid {
+                background-image: 
+                    linear-gradient(rgba(0, 170, 255, 0.1) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(0, 170, 255, 0.1) 1px, transparent 1px);
+                background-size: 20px 20px;
+            }
+            .bg-gradient-dark {
+                background: linear-gradient(135deg, #0a192f 0%, #112240 100%);
+            }
+            .transition-all-300 {
+                transition: all 0.3s ease;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-dark min-h-screen text-white bg-grid">
+    <div class="flex h-screen overflow-hidden">
+        <!-- 侧边导航栏 -->
+        <aside class="w-64 bg-darkBlue border-r border-secondary/30 flex flex-col transition-all-300" id="sidebar">
+            <!-- 系统标题 -->
+            <div class="p-4 border-b border-secondary/30 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-md bg-secondary flex items-center justify-center">
+                        <i class="fa fa-building text-dark"></i>
+                    </div>
+                    <h1 class="text-lg font-bold text-white">AI工程管理系统</h1>
+                </div>
+                <button id="toggleSidebar" class="lg:hidden text-gray-400 hover:text-white">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </div>
+            
+            <!-- 用户信息 -->
+            <div class="p-4 border-b border-secondary/30">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center">
+                        <i class="fa fa-user"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-white">张三</p>
+                        <p class="text-xs text-gray-400">施工员</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 导航菜单 -->
+            <nav class="flex-1 overflow-y-auto py-4">
+                <ul class="space-y-1 px-2">
+                    <!-- 仪表盘 -->
+                    <li>
+                        <a href="dashboard.html" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-dashboard w-5 text-center"></i>
+                            <span>仪表盘</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 项目信息管理 -->
+                    <li>
+                        <a href="#" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-info-circle w-5 text-center"></i>
+                            <span>项目信息管理</span>
+                        </a>
+                    </li>
+                    
+                    <!-- AI工程日报 -->
+                    <li>
+                        <a href="daily-report.html" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md bg-secondary/20 text-white">
+                            <i class="fa fa-calendar-check-o w-5 text-center"></i>
+                            <span>AI工程日报</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 施工进度管理 -->
+                    <li>
+                        <a href="progress-management.html" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-line-chart w-5 text-center"></i>
+                            <span>施工进度管理</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 成本管理 -->
+                    <li>
+                        <a href="cost-management.html" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-money w-5 text-center"></i>
+                            <span>成本管理</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 流程管理 -->
+                    <li class="space-y-1">
+                        <a href="#" class="nav-link flex items-center justify-between px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <div class="flex items-center space-x-3">
+                                <i class="fa fa-random w-5 text-center"></i>
+                                <span>流程管理</span>
+                            </div>
+                            <i class="fa fa-chevron-down text-xs"></i>
+                        </a>
+                        <ul class="pl-8 space-y-1">
+                            <li>
+                                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                    <i class="fa fa-check-square-o w-5 text-center"></i>
+                                    <span>隐蔽工程验收</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                    <i class="fa fa-exchange w-5 text-center"></i>
+                                    <span>变更签证管理</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                    <i class="fa fa-wrench w-5 text-center"></i>
+                                    <span>安全质量整改</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                    <i class="fa fa-cubes w-5 text-center"></i>
+                                    <span>材料进场验收</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    
+                    <!-- 项目驾驶舱 -->
+                    <li>
+                        <a href="control-room.html" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-tachometer w-5 text-center"></i>
+                            <span>项目驾驶舱</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 系统设置 -->
+                    <li>
+                        <a href="#" class="nav-link flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                            <i class="fa fa-cog w-5 text-center"></i>
+                            <span>系统设置</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <!-- 底部 -->
+            <div class="p-4 border-t border-secondary/30">
+                <a href="index.html" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-400 hover:bg-secondary/10 hover:text-white transition-all-300">
+                    <i class="fa fa-sign-out w-5 text-center"></i>
+                    <span>退出登录</span>
+                </a>
+            </div>
+        </aside>
+        
+        <!-- 主内容区 -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- 顶部导航栏 -->
+            <header class="bg-darkBlue border-b border-secondary/30 py-4 px-6 flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button id="mobileSidebarToggle" class="lg:hidden text-gray-400 hover:text-white">
+                        <i class="fa fa-bars"></i>
+                    </button>
+                    <h2 class="text-xl font-bold text-white">AI工程日报</h2>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- 搜索框 -->
+                    <div class="relative hidden md:block">
+                        <input type="text" placeholder="搜索日报..." class="bg-dark border border-gray-700 rounded-md py-1 px-3 pl-9 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary w-64">
+                        <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                    </div>
+                    
+                    <!-- 通知 -->
+                    <div class="relative">
+                        <button class="text-gray-400 hover:text-white relative">
+                            <i class="fa fa-bell"></i>
+                            <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-xs flex items-center justify-center">3</span>
+                        </button>
+                    </div>
+                    
+                    <!-- 用户菜单 -->
+                    <div class="relative">
+                        <button id="userMenuButton" class="flex items-center space-x-2 text-gray-400 hover:text-white">
+                            <div class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center">
+                                <i class="fa fa-user"></i>
+                            </div>
+                            <span class="hidden md:inline-block">张三</span>
+                            <i class="fa fa-chevron-down text-xs"></i>
+                        </button>
+                        
+                        <div id="userMenu" class="absolute right-0 mt-2 w-48 bg-darkBlue border border-secondary/30 rounded-md shadow-lg py-1 z-10 hidden">
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-400 hover:bg-secondary/10 hover:text-white">个人资料</a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-400 hover:bg-secondary/10 hover:text-white">设置</a>
+                            <a href="index.html" class="block px-4 py-2 text-sm text-gray-400 hover:bg-secondary/10 hover:text-white">退出登录</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- 内容区域 -->
+            <div class="p-6">
+                <!-- 操作按钮 -->
+                <div class="flex flex-wrap items-center justify-between mb-6 gap-4">
+                    <div class="flex items-center space-x-2">
+                        <button id="newReportBtn" class="flex items-center space-x-2 px-4 py-2 bg-secondary text-dark rounded-md hover:bg-lightBlue transition-all-300">
+                            <i class="fa fa-plus"></i>
+                            <span>新建日报</span>
+                        </button>
+                        <button class="flex items-center space-x-2 px-4 py-2 bg-darkBlue border border-secondary/30 text-white rounded-md hover:bg-secondary/10 transition-all-300">
+                            <i class="fa fa-calendar"></i>
+                            <span>日历视图</span>
+                        </button>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <select class="bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary">
+                            <option value="">所有项目</option>
+                            <option value="1">XX住宅小区项目</option>
+                            <option value="2">XX商业综合体项目</option>
+                            <option value="3">XX道路工程项目</option>
+                        </select>
+                        <select class="bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary">
+                            <option value="">所有状态</option>
+                            <option value="draft">草稿</option>
+                            <option value="pending">待审核</option>
+                            <option value="approved">已审核</option>
+                            <option value="rejected">已驳回</option>
+                        </select>
+                        <input type="date" class="bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary">
+                    </div>
+                </div>
+                
+                <!-- 日报列表 -->
+                <div class="bg-darkBlue border border-secondary/30 rounded-lg shadow-glow overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-700">
+                            <thead>
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">日期</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">项目名称</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">天气</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">施工内容</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">进度情况</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">问题记录</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">提交人</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">状态</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-700">
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2024-07-21</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">XX住宅小区项目</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                                        <div class="flex items-center">
+                                            <i class="fa fa-sun-o text-yellow-500 mr-2"></i>
+                                            <span>晴</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-300">1#楼主体结构施工，2#楼基础开挖</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-24 h-2 bg-dark rounded-full overflow-hidden mr-2">
+                                                <div class="h-full bg-green-500" style="width: 75%"></div>
+                                            </div>
+                                            <span class="text-sm text-gray-300">75%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-300">暂无重大问题</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">张三</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs rounded-full bg-green-500/20 text-green-400">已审核</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                        <div class="flex space-x-2">
+                                            <button class="text-secondary hover:text-lightBlue">
+                                                <i class="fa fa-eye"></i>
+                                            </button>
+                                            <button class="text-secondary hover:text-lightBlue">
+                                                <i class="fa fa-print"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2024-07-20</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">XX住宅小区项目</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                                        <div class="flex items-center">
+                                            <i class="fa fa-cloud text-gray-400 mr-2"></i>
+                                            <span>多云</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-300">1#楼主体结构施工，3#楼地基处理</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-24 h-2 bg-dark rounded-full overflow-hidden mr-2">
+                                                <div class="h-full bg-green-500" style="width: 70%"></div>
+                                            </div>
+                                            <span class="text-sm text-gray-300">70%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-300">3#楼地基处理遇到岩石层，需调整施工方案</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">张三</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs rounded-full bg-green-500/20 text-green-400">已审核</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                        <div class="flex space-x-2">
+                                            <button class="text-secondary hover:text-lightBlue">
+                                                <i class="fa fa-eye"></i>
+                                            </button>
+                                            <button class="text-secondary hover:text-lightBlue">
+                                                <i class="fa fa-print"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">2024-07-19</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">XX住宅小区项目</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                                        <div class="flex items-center">
+                                            <i class="fa fa-tint text-blue-500 mr-2"></i>
+                                            <span>小雨</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-300">室内装修施工，材料进场验收</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-24 h-2 bg-dark rounded-full overflow-hidden mr-2">
+                                                <div class="h-full bg-green-500" style="width: 65%"></div>
+                                            </div>
+                                            <span class="text-sm text-gray-300">65%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-300">因雨天影响，室外施工暂停</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">张三</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs rounded-full bg-green-500/20 text-green-400">已审核</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                        <div class="flex space-x-2">
+                                            <button class="text-secondary hover:text-lightBlue">
+                                                <i class="fa fa-eye"></i>
+                                            </button>
+                                            <button class="text-secondary hover:text-lightBlue">
+                                                <i class="fa fa-print"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- 分页 -->
+                    <div class="px-6 py-4 flex items-center justify-between border-t border-gray-700">
+                        <div class="text-sm text-gray-400">
+                            显示 <span class="font-medium">1</span> 到 <span class="font-medium">3</span> 条，共 <span class="font-medium">24</span> 条记录
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 rounded border border-gray-700 text-gray-400 hover:bg-secondary/10 hover:text-white disabled:opacity-50" disabled>
+                                <i class="fa fa-chevron-left"></i>
+                            </button>
+                            <button class="px-3 py-1 rounded border border-secondary bg-secondary/20 text-white">1</button>
+                            <button class="px-3 py-1 rounded border border-gray-700 text-gray-400 hover:bg-secondary/10 hover:text-white">2</button>
+                            <button class="px-3 py-1 rounded border border-gray-700 text-gray-400 hover:bg-secondary/10 hover:text-white">3</button>
+                            <button class="px-3 py-1 rounded border border-gray-700 text-gray-400 hover:bg-secondary/10 hover:text-white">...</button>
+                            <button class="px-3 py-1 rounded border border-gray-700 text-gray-400 hover:bg-secondary/10 hover:text-white">8</button>
+                            <button class="px-3 py-1 rounded border border-gray-700 text-gray-400 hover:bg-secondary/10 hover:text-white">
+                                <i class="fa fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- 新建日报模态框 -->
+    <div id="newReportModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-darkBlue border border-secondary/30 rounded-lg shadow-glow-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-700 flex items-center justify-between">
+                <h3 class="text-xl font-bold text-white">新建AI工程日报</h3>
+                <button id="closeReportModal" class="text-gray-400 hover:text-white">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="p-6">
+                <form id="reportForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="reportDate" class="block text-sm font-medium text-gray-300 mb-1">日期</label>
+                            <input type="date" id="reportDate" name="reportDate" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary" value="2024-07-22">
+                        </div>
+                        <div>
+                            <label for="projectId" class="block text-sm font-medium text-gray-300 mb-1">项目名称</label>
+                            <select id="projectId" name="projectId" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary">
+                                <option value="1">XX住宅小区项目</option>
+                                <option value="2">XX商业综合体项目</option>
+                                <option value="3">XX道路工程项目</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="weather" class="block text-sm font-medium text-gray-300 mb-1">天气</label>
+                            <select id="weather" name="weather" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary">
+                                <option value="sunny">晴</option>
+                                <option value="cloudy">多云</option>
+                                <option value="rainy">雨</option>
+                                <option value="snowy">雪</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="constructionContent" class="block text-sm font-medium text-gray-300 mb-1">施工内容</label>
+                        <textarea id="constructionContent" name="constructionContent" rows="3" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary" placeholder="请输入今日施工内容..."></textarea>
+                    </div>
+                    
+                    <div>
+                        <label for="progress" class="block text-sm font-medium text-gray-300 mb-1">进度情况</label>
+                        <div class="flex items-center space-x-4">
+                            <div class="flex-1">
+                                <input type="range" id="progress" name="progress" min="0" max="100" value="75" class="w-full h-2 bg-dark rounded-lg appearance-none cursor-pointer accent-secondary">
+                            </div>
+                            <span id="progressValue" class="text-sm text-white min-w-[40px] text-center">75%</span>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="issues" class="block text-sm font-medium text-gray-300 mb-1">问题记录</label>
+                        <textarea id="issues" name="issues" rows="2" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary" placeholder="请输入今日发现的问题..."></textarea>
+                    </div>
+                    
+                    <div>
+                        <label for="nextPlan" class="block text-sm font-medium text-gray-300 mb-1">明日计划</label>
+                        <textarea id="nextPlan" name="nextPlan" rows="2" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary" placeholder="请输入明日施工计划..."></textarea>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">附件</label>
+                        <div class="border-2 border-dashed border-gray-700 rounded-md p-6 text-center">
+                            <i class="fa fa-cloud-upload text-3xl text-gray-500 mb-2"></i>
+                            <p class="text-sm text-gray-400 mb-1">点击或拖拽文件到此处上传</p>
+                            <p class="text-xs text-gray-500">支持图片、视频、PDF等格式</p>
+                            <input type="file" class="hidden" multiple>
+                            <button type="button" class="mt-4 px-4 py-2 bg-dark border border-gray-700 rounded-md text-sm text-gray-300 hover:bg-secondary/10 hover:text-white transition-all-300">
+                                选择文件
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" id="aiGenerateBtn" class="px-4 py-2 bg-dark border border-secondary/30 text-white rounded-md hover:bg-secondary/10 transition-all-300 flex items-center space-x-2">
+                            <i class="fa fa-magic"></i>
+                            <span>AI智能生成</span>
+                        </button>
+                        <button type="button" class="px-4 py-2 bg-dark border border-gray-700 text-gray-300 rounded-md hover:bg-gray-800 transition-all-300">
+                            保存草稿
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-secondary text-dark rounded-md hover:bg-lightBlue transition-all-300">
+                            提交审核
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 侧边栏切换
+        document.getElementById('toggleSidebar').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        });
+        
+        document.getElementById('mobileSidebarToggle').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        });
+        
+        // 用户菜单切换
+        document.getElementById('userMenuButton').addEventListener('click', function() {
+            const userMenu = document.getElementById('userMenu');
+            userMenu.classList.toggle('hidden');
+        });
+        
+        // 点击其他地方关闭用户菜单
+        document.addEventListener('click', function(e) {
+            const userMenu = document.getElementById('userMenu');
+            const userMenuButton = document.getElementById('userMenuButton');
+            
+            if (!userMenu.contains(e.target) && !userMenuButton.contains(e.target)) {
+                userMenu.classList.add('hidden');
+            }
+        });
+        
+        // 新建日报模态框
+        const newReportBtn = document.getElementById('newReportBtn');
+        const newReportModal = document.getElementById('newReportModal');
+        const closeReportModal = document.getElementById('closeReportModal');
+        
+        newReportBtn.addEventListener('click', function() {
+            newReportModal.classList.remove('hidden');
+        });
+        
+        closeReportModal.addEventListener('click', function() {
+            newReportModal.classList.add('hidden');
+        });
+        
+        // 点击模态框外部关闭
+        newReportModal.addEventListener('click', function(e) {
+            if (e.target === newReportModal) {
+                newReportModal.classList.add('hidden');
+            }
+        });
+        
+        // 进度滑块
+        const progressSlider = document.getElementById('progress');
+        const progressValue = document.getElementById('progressValue');
+        
+        progressSlider.addEventListener('input', function() {
+            progressValue.textContent = this.value + '%';
+        });
+        
+        // AI生成按钮
+        document.getElementById('aiGenerateBtn').addEventListener('click', function() {
+            // 模拟AI生成内容
+            document.getElementById('constructionContent').value = '1#楼主体结构施工至15层，完成柱、梁、板钢筋绑扎和模板安装；2#楼基础开挖完成，正在进行地基处理；3#楼室内装修进行中，完成墙面抹灰和地面找平。';
+            document.getElementById('issues').value = '1#楼施工电梯出现故障，已联系维修人员进行维修；2#楼地基处理遇到岩石层，需要调整施工方案。';
+            document.getElementById('nextPlan').value = '1#楼继续进行15层混凝土浇筑；2#楼继续地基处理，准备进行基础垫层施工；3#楼继续室内装修，开始墙面涂料施工。';
+            
+            // 显示提示
+            alert('AI已智能生成日报内容，请检查后提交！');
+        });
+        
+        // 表单提交
+        document.getElementById('reportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 模拟表单提交
+            alert('日报已提交审核！');
+            newReportModal.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI工程管理系统 - 登录</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0066cc',
+                        secondary: '#00aaff',
+                        dark: '#0a192f',
+                        darkBlue: '#112240',
+                        lightBlue: '#64ffda',
+                        gray: {
+                            100: '#f7fafc',
+                            200: '#edf2f7',
+                            300: '#e2e8f0',
+                            400: '#cbd5e0',
+                            500: '#a0aec0',
+                            600: '#718096',
+                            700: '#4a5568',
+                            800: '#2d3748',
+                            900: '#1a202c',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'glow': '0 0 15px rgba(0, 170, 255, 0.5)',
+                        'glow-lg': '0 0 25px rgba(0, 170, 255, 0.7)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 0 10px rgba(0, 170, 255, 0.7);
+            }
+            .border-glow {
+                box-shadow: 0 0 5px rgba(0, 170, 255, 0.5), inset 0 0 5px rgba(0, 170, 255, 0.5);
+            }
+            .bg-grid {
+                background-image: 
+                    linear-gradient(rgba(0, 170, 255, 0.1) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(0, 170, 255, 0.1) 1px, transparent 1px);
+                background-size: 20px 20px;
+            }
+            .bg-gradient-dark {
+                background: linear-gradient(135deg, #0a192f 0%, #112240 100%);
+            }
+            .transition-all-300 {
+                transition: all 0.3s ease;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-dark min-h-screen flex items-center justify-center bg-grid">
+    <div class="w-full max-w-md">
+        <!-- 登录卡片 -->
+        <div class="bg-darkBlue border border-secondary/30 rounded-lg shadow-glow p-8 relative overflow-hidden">
+            <!-- 装饰元素 -->
+            <div class="absolute top-0 right-0 w-32 h-32 bg-secondary/10 rounded-full -mr-16 -mt-16"></div>
+            <div class="absolute bottom-0 left-0 w-24 h-24 bg-secondary/10 rounded-full -ml-12 -mb-12"></div>
+            
+            <!-- 登录表单 -->
+            <div class="relative z-10">
+                <!-- 系统标题 -->
+                <div class="flex items-center justify-center mb-8">
+                    <div class="w-12 h-12 rounded-md bg-secondary flex items-center justify-center mr-3">
+                        <i class="fa fa-building text-dark text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-white text-shadow">AI工程管理系统</h1>
+                        <p class="text-sm text-gray-400 text-center">智能化工程项目管理平台</p>
+                    </div>
+                </div>
+                
+                <!-- 表单 -->
+                <form id="loginForm" class="space-y-6">
+                    <!-- 角色选择 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">选择角色</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button type="button" class="role-btn flex flex-col items-center justify-center p-4 bg-dark border border-secondary/30 rounded-md hover:bg-secondary/10 transition-all-300" data-role="construction">
+                                <i class="fa fa-hardhat text-secondary text-2xl mb-2"></i>
+                                <span class="text-sm text-white">施工单位</span>
+                            </button>
+                            <button type="button" class="role-btn flex flex-col items-center justify-center p-4 bg-dark border border-gray-700 rounded-md hover:bg-secondary/10 transition-all-300" data-role="supervision">
+                                <i class="fa fa-eye text-secondary text-2xl mb-2"></i>
+                                <span class="text-sm text-white">监理单位</span>
+                            </button>
+                            <button type="button" class="role-btn flex flex-col items-center justify-center p-4 bg-dark border border-gray-700 rounded-md hover:bg-secondary/10 transition-all-300" data-role="owner">
+                                <i class="fa fa-building-o text-secondary text-2xl mb-2"></i>
+                                <span class="text-sm text-white">建设单位</span>
+                            </button>
+                            <button type="button" class="role-btn flex flex-col items-center justify-center p-4 bg-dark border border-gray-700 rounded-md hover:bg-secondary/10 transition-all-300" data-role="headquarters">
+                                <i class="fa fa-tachometer text-secondary text-2xl mb-2"></i>
+                                <span class="text-sm text-white">公司总部</span>
+                            </button>
+                        </div>
+                        <input type="hidden" id="selectedRole" name="role" value="construction">
+                    </div>
+                    
+                    <!-- 用户名 -->
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-gray-300 mb-1">用户名</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                                <i class="fa fa-user"></i>
+                            </span>
+                            <input type="text" id="username" name="username" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 pl-10 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary" placeholder="请输入用户名...">
+                        </div>
+                    </div>
+                    
+                    <!-- 密码 -->
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-300 mb-1">密码</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                                <i class="fa fa-lock"></i>
+                            </span>
+                            <input type="password" id="password" name="password" class="w-full bg-dark border border-gray-700 rounded-md py-2 px-3 pl-10 text-sm text-gray-300 focus:outline-none focus:ring-1 focus:ring-secondary" placeholder="请输入密码...">
+                            <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-white">
+                                <i class="fa fa-eye-slash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 记住我和忘记密码 -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <input type="checkbox" id="remember" name="remember" class="w-4 h-4 bg-dark border border-gray-700 rounded-md text-secondary focus:ring-1 focus:ring-secondary">
+                            <label for="remember" class="ml-2 text-sm text-gray-300">记住我</label>
+                        </div>
+                        <a href="#" class="text-sm text-secondary hover:text-lightBlue">忘记密码？</a>
+                    </div>
+                    
+                    <!-- 登录按钮 -->
+                    <button type="submit" class="w-full bg-secondary text-dark font-medium py-2 px-4 rounded-md hover:bg-lightBlue transition-all-300 flex items-center justify-center">
+                        <span>登录系统</span>
+                        <i class="fa fa-arrow-right ml-2"></i>
+                    </button>
+                </form>
+                
+                <!-- 底部信息 -->
+                <div class="mt-8 text-center text-xs text-gray-500">
+                    <p>© 2024 AI工程管理系统 版权所有</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 角色选择
+        document.querySelectorAll('.role-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 移除所有选中状态
+                document.querySelectorAll('.role-btn').forEach(b => {
+                    b.classList.remove('border-secondary/30');
+                    b.classList.add('border-gray-700');
+                });
+                
+                // 添加当前选中状态
+                this.classList.add('border-secondary/30');
+                this.classList.remove('border-gray-700');
+                
+                // 更新隐藏字段
+                const role = this.getAttribute('data-role');
+                document.getElementById('selectedRole').value = role;
+            });
+        });
+        
+        // 密码显示/隐藏
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            }
+        });
+        
+        // 表单提交
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const role = document.getElementById('selectedRole').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // 简单验证
+            if (!username || !password) {
+                alert('请输入用户名和密码！');
+                return;
+            }
+            
+            // 模拟登录，直接跳转到仪表盘
+            window.location.href = `dashboard.html?role=${role}`;
+        });
+        
+        // 模拟数据填充
+        document.addEventListener('DOMContentLoaded', function() {
+            // 根据不同角色预设不同的用户名和密码
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const role = this.getAttribute('data-role');
+                    const usernameInput = document.getElementById('username');
+                    const passwordInput = document.getElementById('password');
+                    
+                    // 预设用户名和密码
+                    switch(role) {
+                        case 'construction':
+                            usernameInput.value = 'construction';
+                            passwordInput.value = '123456';
+                            break;
+                        case 'supervision':
+                            usernameInput.value = 'supervision';
+                            passwordInput.value = '123456';
+                            break;
+                        case 'owner':
+                            usernameInput.value = 'owner';
+                            passwordInput.value = '123456';
+                            break;
+                        case 'headquarters':
+                            usernameInput.value = 'headquarters';
+                            passwordInput.value = '123456';
+                            break;
+                    }
+                });
+            });
+            
+            // 默认选中施工单位
+            document.querySelector('[data-role="construction"]').click();
+        });
+    </script>
+</body>
+</html>
